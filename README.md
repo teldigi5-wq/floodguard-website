@@ -212,6 +212,29 @@ GitHub Actions runs these checks on pushes and pull requests to `main`. The sour
 This repository was recovered from an earlier **AWS Amplify** website package. The Vercel deployment is separate; the original Amplify website is not overwritten.
 
 
+## Engineering challenges and how we solved them
+
+| # | Challenge | How we solved it |
+| :--- | :--- | :--- |
+| 1 | **Showing stale data as if it were live.** The ESP8266 can go offline while Firebase still holds its last value. | A deterministic, independently tested **freshness model** handles old, absent, future and disconnected observations. Retained readings keep their real *last-seen* time and an explicit stale label. |
+| 2 | **Contradictory signals,** for example a SAFE label next to a 25 cm reading, or a device marked ONLINE while its child data failed | Numeric sensor evidence and faults take **precedence** over labels. Contradictory ESP ONLINE reports are withheld, and a missing rain observation cannot inherit ONLINE from the device inventory. |
+| 3 | **The UI implying it controls the floodgate** | The gate UI is **observation-only**. Physical gate authority stays with the field hardware, as recorded in an ADR. |
+| 4 | **Anonymous reads exposing private ESP network metadata** (found in the October 2026 public-release audit) | The issue was documented without reproducing any values, the repository rules guard against inherited read grants, and verifying the deployed rules is tracked as a release blocker. |
+| 5 | **Vercel preview builds sharing production Firebase configuration** | Preview environments are scoped, the static client is blocked in previews, Firebase URLs are redacted from preview bundles, and a **named Firebase app** prevents global app collisions. |
+| 6 | **Trusting exported rules and IAM evidence** | Private operator exports have path containment. Duplicate-key JSON and hard-linked local rules files are rejected. |
+| 7 | **CI supply-chain risk** | Actions are pinned to immutable SHAs, checkout uses least privilege, and CodeQL and Dependabot are enabled. |
+| 8 | **Accessibility of animated scenes** | Scenes fall back gracefully with reduced-motion support and gated availability. |
+
+## Branches and development workflow
+
+| Prefix | Purpose |
+| :--- | :--- |
+| `main` | Deployed to Vercel. Changes land by PR with test, lint, typecheck and static-export CI. |
+| `security/r3-*`, `safety/r3-*` | The R3 hardening programme (H9 to H38): rules, IAM evidence, preview isolation and UI trust contracts |
+| `test/*` | Freshness, telemetry and UI contract tests (the largest group of branches) |
+| `fix/*`, `integration/*`, `review/*` | Fixes and consolidated review candidates |
+| `dependabot/*` | Automated dependency updates |
+
 ## Engineering status and next milestones
 
 FloodGuard is now a **public, working engineering prototype**, not a certified production dam-control platform.
@@ -233,6 +256,16 @@ See [the detailed roadmap](./docs/ENGINEERING_ROADMAP.md) for priorities, accept
 
 > [!WARNING]
 > **Active Firebase rules finding:** During the public-release audit on 13 October 2026, anonymous read requests were able to retrieve private ESP8266 network metadata from the deployed database. **No private values are reproduced here.** The repository rules file is not necessarily deployed, and security remediation remains **open**. See [Firebase security](./FIREBASE_SECURITY.md). Do not promote this prototype as security-certified.
+
+## Roadmap
+
+- [x] Live Firebase monitoring with Zod validation and a deterministic freshness model
+- [x] Read-only engineering diagnostics and a field observability dashboard
+- [x] CI for test, lint, typecheck and static export, plus CodeQL and Dependabot
+- [ ] Verify deployed Firebase rules and writer authentication (release blocker)
+- [ ] Append-only time-series history for analytics
+- [ ] Firebase Emulator integration and Playwright end-to-end tests
+- [ ] Merge the R3 safety and security hardening series into `main`
 
 ## Security and operational boundaries
 
