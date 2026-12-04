@@ -295,7 +295,7 @@ An undergraduate engineering project exploring affordable environmental sensing,
 
 **Maintainer:** [teldigi5-wq](https://github.com/teldigi5-wq)
 
-This repository is **publicly readable**, but it does **not** include an open-source license. Public visibility does not grant reuse or redistribution rights; please request permission from the maintainer.
+Source code is released under the [MIT License](LICENSE) © 2026 Poojana Kaveesh Sellahewa.
 
 ---
 
